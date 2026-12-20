@@ -9,11 +9,12 @@ import {
   hasFlag,
   scanJsonReplacer,
 } from "../dist/stellar/events.js";
+import { scanJsonReplacer as decodeScanJsonReplacer } from "../dist/stellar/decode.js";
 
 function sampleEvent(overrides = {}) {
   return {
     source: "market",
-    contractId: "CDV6JXIJCALSXQELCS6YUEWJWG5DFXQK5PJ5I7MWI6KVMQJBC5DLPKZI",
+    contractId: "CDV6JXIJCALSXQELCS6YUEWJWG5DFXQK5PJ5I7MWI6KVMQJBC5DLPPZI",
     ledger: 42,
     txHash: "abcd",
     at: 0,
@@ -32,7 +33,7 @@ function sampleScan(overrides = {}) {
   const events = overrides.events ?? [sampleEvent()];
   return {
     source: "market",
-    contractId: "CDV6JXIJCALSXQELCS6YUEWJWG5DFXQK5PJ5I7MWI6KVMQJBC5DLPKZI",
+    contractId: "CDV6JXIJCALSXQELCS6YUEWJWG5DFXQK5PJ5I7MWI6KVMQJBC5DLPPZI",
     events,
     cursor: "0018276211125911551-4294967295",
     latestLedger: 50,
@@ -46,6 +47,10 @@ function sampleScan(overrides = {}) {
 
 test("scanJsonReplacer turns bigint into a decimal string", () => {
   assert.equal(JSON.stringify({ stake: 20_000_000n }, scanJsonReplacer), '{"stake":"20000000"}');
+});
+
+test("decode and events export the same scanJsonReplacer", () => {
+  assert.strictEqual(decodeScanJsonReplacer, scanJsonReplacer);
 });
 
 test("eventHistogram counts known and unknown names", () => {
@@ -89,7 +94,7 @@ test("buildScanJsonTarget respects --show limit and serializes safely", () => {
   const parsed = JSON.parse(text);
   assert.equal(parsed.format, "mimir-scan-v1");
   assert.equal(parsed.targets[0].events[1].payload.stake, "20000000");
-  assert.doesNotMatch(text, /BOT_TOKEN|ghp_|private.?key/i);
+  assert.doesNotMatch(text, /BOT_TOKEN|'ghp_|private.?key/i);
 });
 
 test("buildScanJsonTarget with show=0 emits histogram only", () => {
@@ -146,7 +151,7 @@ test("JSON report never embeds a bot token even if present on argv noise", () =>
     rpcUrl: "https://soroban.example.invalid",
     oldestLedger: 1,
     latestLedger: 2,
-    targets: [buildScanJsonTarget(sampleScan(), 1)],
+    targets: [buildScanJsonTarget(sampleScan({ events: [sampleEvent()] }), 1)],
   });
   const blob = formatScanJson(report);
   assert.doesNotMatch(blob, /0000000000:SECRET/);

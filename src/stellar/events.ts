@@ -64,6 +64,7 @@ import {
   type ContractSource,
   type DecodedEvent,
 } from "./decode.js";
+import { scanJsonReplacer } from "./scan-json.js";
 import {
   formatRpcTiming,
   RpcTiming,
@@ -498,11 +499,6 @@ export function hasFlag(name: string): boolean {
   return process.argv.includes(`--${name}`);
 }
 
-/** JSON.stringify replacer: bigint becomes a decimal string (never leaked as Number). */
-export function scanJsonReplacer(_key: string, value: unknown): unknown {
-  if (typeof value === "bigint") return value.toString();
-  return value;
-}
 
 export interface ScanJsonEvent {
   ledger: number;
