@@ -44,6 +44,7 @@ import {
 import { getGenericDecoderCapabilityReport } from "./generic-decode.js";
 import type { EventQuarantine } from "./quarantine.js";
 import { scanJsonReplacer } from "./scan-json.js";
+export { scanJsonReplacer };
 
 export { USDC_UNIT };
 export { peekEventName, getGenericDecoderCapabilityReport, DEPTH_LIMIT_REASON, MAX_DECODED_COLLECTION_DEPTH, scValCollectionDepth };

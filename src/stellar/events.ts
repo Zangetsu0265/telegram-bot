@@ -64,6 +64,7 @@ import {
   type DecodedEvent,
 } from "./decode.js";
 import { scanJsonReplacer } from "./scan-json.js";
+export { scanJsonReplacer };
 import {
   formatRpcTiming,
   RpcTiming,
